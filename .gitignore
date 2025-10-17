@@ -1,0 +1,9 @@
+*.pyc
+venv/
+.idea/
+
+build/
+dist/
+*.egg-info/
+.python-version
+.vscode/
