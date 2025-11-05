@@ -173,8 +173,8 @@ class User(VKBase):
         return response.get('followers_count')
 
     def get_friends(self):
-        raw_user_items = Friends._get_friends(self._session, user_id=self.id)
-        return User._get_users(self._session, raw_user_items)
+        """TODO: Implement this function"""
+        pass
 
     def get_friends_count(self):
         return Friends._get_friends_count(self._session, user_id=self.id)

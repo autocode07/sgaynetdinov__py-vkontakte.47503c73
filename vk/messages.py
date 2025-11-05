@@ -37,14 +37,22 @@ class Message(VKBase):
         """
         https://vk.com/dev/messages.send
         """
-        assert any([message, image_files])
-
-        attachment_items = None
+        params = {
+            'user_id': user_id,
+            'random_id': random.randint(0, 2**31 - 1)
+        }
+    
+        if message:
+            params['message'] = message
+    
         if image_files:
-            attachment_items = Photo._upload_messages_photos_for_group(session, user_id, image_files)
-
-        message_id = session.fetch("messages.send", user_id=user_id, message=message, attachment=attachment_items, random_id=random.randint(1, 10**6))
-        return message_id
+            attachments = []
+            for image_file in image_files:
+                photo = Photo.upload_message_photo(session, image_file)
+                attachments.append(f"photo{photo.owner_id}_{photo.id}")
+            params['attachment'] = ','.join(attachments)
+    
+        return session.fetch("messages.send", **params)
 
     @staticmethod
     def set_typing(session, user_id):
