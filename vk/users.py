@@ -260,8 +260,6 @@ class User(VKBase):
 
     @staticmethod
     def _get_users(session, user_ids):
-        if not user_ids:
-            raise StopIteration
 
         for user_id_items in grouper(user_ids, 300):
             if not user_id_items:
@@ -271,6 +269,8 @@ class User(VKBase):
             user_json_items = session.fetch('users.get', user_ids=user_id_items_str_inline, fields=User.USER_FIELDS)
             for user in [User.from_json(session, user_json) for user_json in user_json_items]:
                 yield user
+        if not user_ids:
+            raise StopIteration
 
     def _fetch(self, fields):
         return self._session.fetch("users.get", user_ids=self.id, fields=fields)
