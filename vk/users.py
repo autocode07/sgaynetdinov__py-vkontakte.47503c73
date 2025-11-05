@@ -70,10 +70,6 @@ class User(VKBase):
         response = self._fetch("activities")[0]
         return response.get('activities')
 
-    def get_books(self):
-        response = self._fetch("books")[0]
-        return response.get('books')
-
     def get_career(self):
         response = self._session.fetch("users.get", user_ids=self.id, fields="career")[0]
         if response.get('career'):
@@ -111,23 +107,6 @@ class User(VKBase):
         if last_seen and 'time' in last_seen:
             time = last_seen.get('time')
             return datetime.datetime.utcfromtimestamp(time)
-
-    @classmethod
-    def _platform(cls, last_seen):
-        if not last_seen:
-            return None
-        platform_id = last_seen.get('platform')
-
-        platform = {
-            1: "m.vk.com",
-            2: "iPhone app",
-            3: "iPad app",
-            4: "Android app",
-            5: "Windows Phone app",
-            6: "Windows 8 app",
-            7: "web (vk.com)"
-        }
-        return platform.get(platform_id)
 
     @classmethod
     def _relation(cls, user_json):
@@ -199,14 +178,6 @@ class User(VKBase):
             return UserOccupation.from_json(self._session, response.get('occupation'))
         return None
 
-    @property
-    def is_online(self):
-        response = self._session.fetch("users.get", user_ids=self.id, fields="online")[0]
-        return bool(response.get('online'))
-
-    def get_personal(self):
-        raise NotImplementedError
-
     def get_photos(self):
         PHOTOS_FIELDS = "photo_50", "photo_100", "photo_200_orig", "photo_200", "photo_400_orig"
         response = self._session.fetch("users.get", user_ids=self.id, fields=",".join(PHOTOS_FIELDS))[0]
@@ -242,9 +213,6 @@ class User(VKBase):
     def get_wall(self, wall_id):
         return Wall._get_wall(self._session, self.id, wall_id)
 
-    def get_walls_count(self):
-        return Wall._get_walls_count(self._session, owner_id=self.id)
-
     def get_groups(self, filter=None):
         from .groups import Group
         return Group._get_user_groups(self._session, self.id, filter=filter)
@@ -257,20 +225,6 @@ class User(VKBase):
         """
         user_json_items = session.fetch('users.get', user_ids=slug_or_user_id, fields=User.USER_FIELDS)
         return User.from_json(session, user_json_items[0])
-
-    @staticmethod
-    def _get_users(session, user_ids):
-        if not user_ids:
-            raise StopIteration
-
-        for user_id_items in grouper(user_ids, 300):
-            if not user_id_items:
-                raise StopIteration
-
-            user_id_items_str_inline = ",".join([str(i) for i in user_id_items])
-            user_json_items = session.fetch('users.get', user_ids=user_id_items_str_inline, fields=User.USER_FIELDS)
-            for user in [User.from_json(session, user_json) for user_json in user_json_items]:
-                yield user
 
     def _fetch(self, fields):
         return self._session.fetch("users.get", user_ids=self.id, fields=fields)
