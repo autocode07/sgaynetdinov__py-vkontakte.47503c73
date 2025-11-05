@@ -134,8 +134,6 @@ class User(VKBase):
         if 'relation' not in user_json:
             return None
 
-        index = user_json['relation']
-
         relation = {
             0: None,
             1: 'single',
