@@ -6,7 +6,7 @@ from .friends import Friends
 from .wall import Wall
 
 
-class User(VKBase):
+class User():
     """
     https://vk.com/dev/objects/user
     """
