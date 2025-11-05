@@ -307,19 +307,16 @@ class UserCareer(VKBase):
             return get_group(group_id)
 
 
-class UserMilitary(VKBase):
-    __slots__ = ('unit', 'unit_id', 'country_id', 'start', 'finish', '_session')
-
-    @classmethod
-    def from_json(cls, session, military_json):
-        military = cls()
-        military.unit = military_json.get('unit')
-        military.unit_id = military_json.get('unit_id')
-        military.country_id = military_json.get('country_id')
-        military.start = military_json.get('from')
-        military.finish = military_json.get('until')
-        military._session = session
-        return military
+@classmethod
+def from_json(cls, session, military_json):
+    military = cls()
+    military.unit = military_json.get('unit')
+    military.unit_id = military_json.get('unit_id')
+    military.country_id = military_json.get('country_id')
+    military.start = military_json.get('from')
+    military.finish = military_json.get('until')
+    military._session = session
+    return military
 
 
 class UserOccupation(VKBase):
